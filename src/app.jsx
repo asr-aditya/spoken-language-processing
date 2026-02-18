@@ -150,24 +150,17 @@ function useStorage() {
     const [loaded, setLoaded] = useState(false);
 
     useEffect(() => {
-        async function load() {
-            try {
-                const result = await window.storage.get(STORAGE_KEY);
-                if (result && result.value) {
-                    setProgress(JSON.parse(result.value));
-                }
-            } catch {
-                // Key doesn't exist yet
-            }
-            setLoaded(true);
-        }
-        load();
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) setProgress(JSON.parse(saved));
+        } catch { }
+        setLoaded(true);
     }, []);
 
-    const save = useCallback(async (newProgress) => {
+    const save = useCallback((newProgress) => {
         setProgress(newProgress);
         try {
-            await window.storage.set(STORAGE_KEY, JSON.stringify(newProgress));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(newProgress));
         } catch (e) {
             console.error("Storage error:", e);
         }
